@@ -1,0 +1,17 @@
+[project]
+name = "bananote"
+version = "0.1.0"
+description = "بانانوت — دستیار روزانه‌ی فارسی"
+requires-python = ">=3.10"
+dependencies = [
+    "flet==1.1.4",
+]
+
+[tool.flet]
+org = "ir.raz"            # شناسه‌ی برنامه می‌شه: ir.raz.bananote
+product = "بانانوت"
+company = "Raz"
+copyright = "Copyright (C) 2026 Raz"
+
+[tool.flet.app]
+path = "."                # main.py همین کناره

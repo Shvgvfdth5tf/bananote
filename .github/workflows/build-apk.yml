@@ -1,0 +1,38 @@
+name: ساخت APK بانانوت
+
+on:
+  workflow_dispatch:        # دکمه‌ی Run workflow تو تب Actions
+  push:
+    branches: [main]        # با هر push هم خودکار ساخته می‌شه
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: گرفتن کدها
+        uses: actions/checkout@v4
+
+      - name: نصب پایتون
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: نصب جاوا
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: نصب Flet
+        run: pip install "flet[all]==1.1.4"
+
+      - name: ساخت APK
+        env:
+          PYTHONIOENCODING: utf-8
+        run: flet build apk --verbose
+
+      - name: آپلود APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: bananote-apk
+          path: build/apk/*.apk

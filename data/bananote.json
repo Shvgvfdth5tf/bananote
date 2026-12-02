@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "notes": [
+    {
+      "id": "ef4b895c0c904afeb5f9d909f53ff1b4",
+      "title": "",
+      "body": "oidipefiyrf",
+      "created": "2026-11-28T20:44:43",
+      "updated": "2026-11-28T20:44:54",
+      "pinned": false
+    },
+    {
+      "id": "9c8bc447b02b4104be17588c1396017b",
+      "title": "",
+      "body": "dkjkj",
+      "created": "2026-11-28T20:45:07",
+      "updated": "2026-11-28T20:45:17",
+      "pinned": false
+    }
+  ],
+  "trash": [
+    {
+      "id": "421a05f0a3fa4cb6b5f59b7c1838acbb",
+      "title": "",
+      "body": "سی",
+      "created": "2026-11-28T17:35:56",
+      "updated": "2026-11-28T17:35:57",
+      "pinned": false,
+      "deleted": "2026-11-28T20:42:23"
+    },
+    {
+      "id": "174be36d289849e78e16c4181769da6b",
+      "title": "",
+      "body": "سشسشسسظ",
+      "created": "2026-11-28T15:44:55",
+      "updated": "2026-11-28T15:48:42",
+      "pinned": false,
+      "deleted": "2026-11-28T20:42:25"
+    },
+    {
+      "id": "795562fcc61d4ef7a166d031429a9807",
+      "title": "",
+      "body": "نبنبببثسسش\nسش",
+      "created": "2026-11-28T15:44:36",
+      "updated": "2026-11-28T15:44:48",
+      "pinned": false,
+      "deleted": "2026-11-28T20:42:27"
+    },
+    {
+      "id": "d0c8f9f725984e7591027bd2a36a0fca",
+      "title": "",
+      "body": "ssaass",
+      "created": "2026-11-28T15:44:02",
+      "updated": "2026-11-28T15:44:28",
+      "pinned": false,
+      "deleted": "2026-11-28T20:42:29"
+    },
+    {
+      "id": "ffaedf8d43b84cb2b7c534d279dbfa38",
+      "title": "",
+      "body": "ssswwssa",
+      "created": "2026-11-28T15:43:49",
+      "updated": "2026-11-28T15:44:00",
+      "pinned": false,
+      "deleted": "2026-11-28T20:42:32"
+    }
+  ],
+  "reminders": [],
+  "settings": {
+    "draft_id": null,
+    "draft_editing": false,
+    "text_scale": 1.3,
+    "font": "samim",
+    "lock": null,
+    "background": "#FFE27A",
+    "offline_mode": false,
+    "hijri_offset": 0
+  }
+}
