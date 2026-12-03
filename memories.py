@@ -76,7 +76,7 @@ class MemoriesMixin:
             controls=[
                 ft.Container(
                     width=36, height=36,
-                    shape=ft.BoxShape.CIRCLE,
+                    border_radius=18,
                     alignment=CENTER,
                     gradient=self._gradient(BANANA_TAB),
                     shadow=self._glow(BANANA_TAB, 10),

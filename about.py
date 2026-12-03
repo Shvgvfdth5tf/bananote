@@ -39,7 +39,7 @@ class AboutMixin:
         c = self.colors
         logo = ft.Container(
             width=96, height=96,
-            shape=ft.BoxShape.CIRCLE,
+            border_radius=48,
             alignment=CENTER,
             gradient=self._gradient(BANANA_TAB),
             shadow=self._glow(BANANA_TAB, 28),

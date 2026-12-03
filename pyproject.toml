@@ -5,6 +5,7 @@ description = "بانانوت — دستیار روزانه‌ی فارسی"
 requires-python = ">=3.10"
 dependencies = [
     "flet==1.1.4",
+    "flet-notifications==1.1.4",     # اعلان یادآوری‌ها (افزونه‌ی رسمی Flet)
 ]
 
 [tool.flet]
@@ -15,3 +16,9 @@ copyright = "Copyright (C) 2026 Raz"
 
 [tool.flet.app]
 path = "."                # main.py همین کناره
+
+[tool.flet.android.permission]
+"android.permission.POST_NOTIFICATIONS" = true      # نمایش اعلان (اندروید ۱۳ به بعد)
+"android.permission.SCHEDULE_EXACT_ALARM" = true    # زنگ دقیق سر ساعت
+"android.permission.RECEIVE_BOOT_COMPLETED" = true  # برگشتن زمان‌بندی بعد از روشن شدن گوشی
+"android.permission.VIBRATE" = true

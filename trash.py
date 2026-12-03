@@ -76,7 +76,7 @@ class TrashMixin:
 
         back_btn = ft.Container(
             width=BTN, height=BTN,
-            shape=ft.BoxShape.CIRCLE,
+            border_radius=BTN / 2,
             alignment=CENTER,
             gradient=self._gradient(idx),
             shadow=self._glow(idx, 14),
@@ -142,7 +142,7 @@ class TrashMixin:
     def _circle(self, icon, idx, on_click, tip, fg="white"):
         return ft.Container(
             width=34, height=34,
-            shape=ft.BoxShape.CIRCLE,
+            border_radius=17,
             alignment=CENTER,
             gradient=self._gradient(idx),
             shadow=self._glow(idx, 10),
@@ -311,7 +311,7 @@ class TrashMixin:
 
         icon_box = ft.Container(
             width=68, height=68,
-            shape=ft.BoxShape.CIRCLE,
+            border_radius=34,
             alignment=CENTER,
             gradient=self._gradient(RED_TAB),
             shadow=self._glow(RED_TAB, 22),

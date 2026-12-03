@@ -23,6 +23,11 @@ CENTER = ft.Alignment(0, 0)
 TOP_RIGHT = ft.Alignment(1, -1)
 BOTTOM_LEFT = ft.Alignment(-1, 1)
 
+# کشیدن برای عوض کردن تب
+SWIPE_MIN = 80          # حداقل مسافت کشیدن (پیکسل)
+SWIPE_MIN_CONVERT = 150 # تو تب تبدیل بیشتر، تا با تقویم قاطی نشه
+SWIPE_LEFT_IS_NEXT = True   # اگه جهت برعکس حس شد، فقط این رو False کن
+
 ANIM = ft.Animation(420, ft.AnimationCurve.EASE_OUT_CUBIC)
 POP = ft.Animation(480, ft.AnimationCurve.EASE_OUT_BACK)
 
@@ -57,9 +62,16 @@ class MenuMixin:
 
         content_area = ft.Container(
             left=0, right=0, top=CONTENT_TOP, bottom=0,
-            content=ft.Column(
-                scroll=ft.ScrollMode.AUTO,
-                controls=[self.tab_host],
+            content=ft.GestureDetector(
+                expand=True,
+                drag_interval=30,
+                on_horizontal_drag_start=self._swipe_start,
+                on_horizontal_drag_update=self._swipe_update,
+                on_horizontal_drag_end=self._swipe_end,
+                content=ft.Column(
+                    scroll=ft.ScrollMode.AUTO,
+                    controls=[self.tab_host],
+                ),
             ),
         )
 
@@ -73,6 +85,7 @@ class MenuMixin:
                 self.panel,
                 self.new_btn,
                 self.tick_btn,
+                self.bell_btn,
                 self.settings_btn,
                 self.trash_layer,
                 self.sheet_layer,
@@ -196,7 +209,7 @@ class MenuMixin:
             top=BTN_INSET,
             width=BTN,
             height=BTN,
-            shape=ft.BoxShape.CIRCLE,
+            border_radius=BTN / 2,
             alignment=CENTER,
             ink=True,
             on_click=on_click,
@@ -224,6 +237,15 @@ class MenuMixin:
             self.new_note,                 # از NotesMixin
             BTN_INSET * 3 + BTN,
         )
+
+        # دکمه‌ی اعلان‌ها (فقط تب یادآوری‌ها، هم‌ردیف دکمه‌ی تنظیمات)
+        self.bell_icon = ft.Icon(ft.Icons.NOTIFICATIONS_ACTIVE_ROUNDED, size=22)
+        self.bell_btn = self._round_btn(
+            self.bell_icon,
+            lambda e: self.page.run_task(self.open_notify_page),
+            BTN_INSET * 3 + BTN,
+        )
+        self.bell_btn.tooltip = "اعلان‌ها"
 
         # دکمه تیک
         self.tick_icon = ft.Icon(ft.Icons.CHECK_ROUNDED, size=22)
@@ -258,6 +280,7 @@ class MenuMixin:
                 (self.settings_btn, self.settings_icon),
                 (self.new_btn, self.new_icon),
                 (self.tick_btn, self.tick_icon),
+                (self.bell_btn, self.bell_icon),
             ):
                 btn.gradient = self._gradient(idx)
                 btn.shadow = self._glow(idx, 14)
@@ -280,6 +303,13 @@ class MenuMixin:
             self._set_attr(btn, "opacity", 1 if show else 0)
             self._set_attr(btn, "disabled", not show)
             self._set_rotate(btn, angle if show else angle - math.pi)
+
+        # دکمه‌ی اعلان‌ها: فقط تب یادآوری‌ها
+        show_bell = (idx == 2 and not self.settings_open
+                     and not self.trash_open and not self.sheet_open)
+        self._set_attr(self.bell_btn, "scale", 1 if show_bell else 0)
+        self._set_attr(self.bell_btn, "opacity", 1 if show_bell else 0)
+        self._set_attr(self.bell_btn, "disabled", not show_bell)
 
     # فقط اگه مقدار واقعاً عوض شده باشه ست کن
     def _set_attr(self, ctrl, name, value):
@@ -401,6 +431,37 @@ class MenuMixin:
         self.page.update()
         self.page.run_task(self._swap_content, self._tab_content(idx))
 
+    # ---------- کشیدن برای عوض شدن تب ----------
+    def _swipe_start(self, e):
+        self._swipe_dx = 0.0
+
+    def _swipe_update(self, e):
+        d = getattr(e, "primary_delta", None)
+        if d is None:
+            ld = getattr(e, "local_delta", None)
+            d = getattr(ld, "x", None) if ld is not None else None
+        if d is None:
+            d = getattr(e, "delta_x", 0) or 0
+        self._swipe_dx = getattr(self, "_swipe_dx", 0.0) + float(d)
+
+    def _swipe_end(self, e):
+        dx = getattr(self, "_swipe_dx", 0.0)
+        self._swipe_dx = 0.0
+        if (getattr(self, "locked", False) or self.sheet_open or self.trash_open
+                or self.panel_open_any()):
+            return
+        need = SWIPE_MIN_CONVERT if self.current_tab == 3 else SWIPE_MIN
+        if abs(dx) < need:
+            return
+        left = dx < 0
+        nxt = left == SWIPE_LEFT_IS_NEXT
+        idx = self.current_tab + (1 if nxt else -1)
+        if 0 <= idx < len(TABS):
+            self.switch_tab(idx)
+
+    def panel_open_any(self):
+        return bool(getattr(self, "settings_open", False))
+
     def _on_resize(self, e):
         self._layout_tabbar()
         self.page.update()
@@ -411,6 +472,8 @@ class MenuMixin:
             return self._add_note_view()
         if idx == 1:
             return self._notes_view()          # از NotesMixin
+        if idx == 2:
+            return self._reminders_view()      # از RemindersMixin
         if idx == 3:
             return self._convert_view()        # از ConvertMixin
         title, icon, _, _ = TABS[idx]

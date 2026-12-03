@@ -48,7 +48,7 @@ class LockMixin:
         dots = [
             ft.Container(
                 width=16, height=16,
-                shape=ft.BoxShape.CIRCLE,
+                border_radius=8,
                 bgcolor=ft.Colors.with_opacity(0.12, self.colors["tint"]),
                 animate_scale=ft.Animation(200, ft.AnimationCurve.EASE_OUT_BACK),
                 scale=1,
@@ -123,7 +123,7 @@ class LockMixin:
                        else ft.Text(fa(k), size=24, font_family=self.bold, color=c["text"]))
             return ft.Container(
                 width=66, height=66,
-                shape=ft.BoxShape.CIRCLE,
+                border_radius=33,
                 alignment=CENTER,
                 bgcolor=None if k == "del" else ft.Colors.with_opacity(0.06, self.colors["tint"]),
                 ink=True,
@@ -183,7 +183,7 @@ class LockMixin:
         pad, _ = self._pinpad("بانانوت قفله 🔒", "رمز ۴ رقمیت رو بزن", done, BANANA_TAB)
         logo = ft.Container(
             width=84, height=84,
-            shape=ft.BoxShape.CIRCLE,
+            border_radius=42,
             alignment=CENTER,
             gradient=self._gradient(BANANA_TAB),
             shadow=self._glow(BANANA_TAB, 26),

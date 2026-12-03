@@ -145,6 +145,7 @@ class NotesMixin:
         return ft.Column(
             key="notes",
             spacing=16,
+            horizontal_alignment=ft.CrossAxisAlignment.STRETCH,   # کادر جستجو هم‌عرض کارت‌ها
             controls=[search, self.notes_list],
         )
 
@@ -192,7 +193,7 @@ class NotesMixin:
         trash_btn = ft.Container(
             width=34,
             height=34,
-            shape=ft.BoxShape.CIRCLE,
+            border_radius=17,
             alignment=CENTER,
             gradient=self._gradient(REMINDER_TAB),
             shadow=self._glow(REMINDER_TAB, 10),
@@ -292,7 +293,7 @@ class NotesMixin:
         icon_box = ft.Container(
             width=68,
             height=68,
-            shape=ft.BoxShape.CIRCLE,
+            border_radius=34,
             alignment=CENTER,
             gradient=self._gradient(REMINDER_TAB),
             shadow=self._glow(REMINDER_TAB, 22),

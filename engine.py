@@ -13,6 +13,8 @@ from appearance import AppearanceMixin, all_fonts
 from backup import BackupMixin
 from lock import LockMixin
 from about import AboutMixin
+from reminders import RemindersMixin
+from notify import NotifyMixin
 
 # ---------- رنگ‌ها ----------
 BG = "#0F1117"
@@ -25,7 +27,7 @@ ACCENT_2 = "#3EC6FF"
 
 class Engine(MenuMixin, SettingsMixin, StorageMixin, NotesMixin, TrashMixin, MemoriesMixin,
              ConvertMixin, UnitsMixin, CalendarMixin, SheetMixin, AppearanceMixin,
-             BackupMixin, LockMixin, AboutMixin):
+             BackupMixin, LockMixin, AboutMixin, RemindersMixin, NotifyMixin):
     """هسته‌ی برنامه — هر بخش جدید به شکل Mixin به این کلاس اضافه می‌شود."""
 
     def __init__(self, page: ft.Page):
@@ -40,6 +42,7 @@ class Engine(MenuMixin, SettingsMixin, StorageMixin, NotesMixin, TrashMixin, Mem
             "tint": "white",      # رنگ سایه‌روشن‌ها (تو پس‌زمینه‌ی روشن مشکی می‌شه)
         }
         self.locked = False
+        self.init_notifications()      # از NotifyMixin (فقط روی گوشی)
         self.load_data()
         self.auto_backup()             # نسخه‌ی خودکار روزانه (از BackupMixin)
         self.init_editor()
@@ -51,6 +54,7 @@ class Engine(MenuMixin, SettingsMixin, StorageMixin, NotesMixin, TrashMixin, Mem
             self.show_lock()
         else:
             self.show_menu()
+        self.notify_changed()          # اعلان‌ها با لیست فعلی هماهنگ بشن
 
     def setup_page(self):
         p = self.page

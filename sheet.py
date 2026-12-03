@@ -80,7 +80,7 @@ class SheetMixin:
 
         back_btn = ft.Container(
             width=BTN, height=BTN,
-            shape=ft.BoxShape.CIRCLE,
+            border_radius=BTN / 2,
             alignment=CENTER,
             gradient=self._gradient(idx),
             shadow=self._glow(idx, 14),
@@ -126,7 +126,7 @@ class SheetMixin:
             controls.append(
                 ft.Container(
                     width=38, height=38,
-                    shape=ft.BoxShape.CIRCLE,
+                    border_radius=19,
                     alignment=CENTER,
                     gradient=self._gradient(idx),
                     content=ft.Icon(icon, size=20, color=self.tab_fg(idx)),

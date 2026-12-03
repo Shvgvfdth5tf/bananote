@@ -46,7 +46,7 @@ class SettingsMixin:
             left=0, top=0,
             width=NECK_W,
             height=NECK_H + 2,
-            bgcolor=PANEL_BG,
+            bgcolor=self.colors["surface"],
             border_radius=ft.BorderRadius.only(top_left=NECK_W / 2, top_right=NECK_W / 2),
             opacity=0,
             animate_opacity=ft.Animation(180, ft.AnimationCurve.EASE_OUT),
@@ -61,7 +61,7 @@ class SettingsMixin:
         self.panel = ft.Container(
             left=0, right=0, top=NECK_H,
             height=0,
-            bgcolor=PANEL_BG,
+            bgcolor=self.colors["surface"],
             border_radius=ft.BorderRadius.only(
                 top_left=0, top_right=26, bottom_left=26, bottom_right=26
             ),
@@ -82,11 +82,11 @@ class SettingsMixin:
         ic = ft.Icon(icon, size=20)
         ic_box = ft.Container(
             width=34, height=34,
-            shape=ft.BoxShape.CIRCLE,
+            border_radius=17,
             alignment=CENTER,
             content=ic,
         )
-        tx = ft.Text(title, size=14, font_family="VazirBold", expand=True)
+        tx = ft.Text(title, size=14, font_family=self.bold, expand=True)
         arrow = ft.Icon(ft.Icons.CHEVRON_LEFT_ROUNDED, size=22)
 
         item = ft.Container(
@@ -161,7 +161,7 @@ class SettingsMixin:
             if opened else ft.Animation(260, ft.AnimationCurve.EASE_IN_CUBIC)
         )
         self.panel.height = PANEL_H if opened else 0
-        self.scrim.opacity = 0.55 if opened else 0
+        self.scrim.opacity = 0.01 if opened else 0   # نامرئی: فقط برای بستن با لمس بیرون
         if opened:
             self.neck.opacity = 1
 

@@ -58,7 +58,7 @@ class CalendarMixin:
         def nav(icon, step):
             return ft.Container(
                 width=40, height=40,
-                shape=ft.BoxShape.CIRCLE,
+                border_radius=20,
                 alignment=CENTER,
                 bgcolor=ft.Colors.with_opacity(0.06, self.colors["tint"]),
                 ink=True,
@@ -159,7 +159,7 @@ class CalendarMixin:
                     ft.Text(fa(f"{g.day}·{hd}"), size=9, color=small),
                     ft.Container(
                         width=4, height=4,
-                        shape=ft.BoxShape.CIRCLE,
+                        border_radius=2,
                         bgcolor=(fg if is_today else light) if has_note else None,
                     ),
                 ],
@@ -244,7 +244,7 @@ class CalendarMixin:
                         controls=[
                             ft.Container(
                                 width=34, height=34,
-                                shape=ft.BoxShape.CIRCLE,
+                                border_radius=17,
                                 alignment=CENTER,
                                 bgcolor=ft.Colors.with_opacity(0.15, RED if hol else self.colors["tint"]),
                                 content=ft.Text(fa(day), size=13, font_family=self.bold,
