@@ -45,11 +45,14 @@ class NotifyMixin:
         self._notify_fail = False
         on_device = bool(os.getenv("FLET_APP_STORAGE_DATA"))
         if ftn is None or not on_device:
+            self._notify_why = ("پکیج اعلان نصب نشده" if ftn is None
+                                else "روی کامپیوتر اجرا شده")
             return
         try:
             self.notifier = ftn.Notifications()
-        except Exception:
+        except Exception as ex:
             self.notifier = None
+            self._notify_why = f"{type(ex).__name__}: {str(ex)[:90]}"
 
     # ---------- زمان‌بندی ----------
     def _fire_times(self, r):
@@ -95,10 +98,10 @@ class NotifyMixin:
                         payload=r["id"], schedule_mode=mode,
                     )
             self._notify_fail = False
-        except Exception:
+        except Exception as ex:
             if not self._notify_fail:       # فقط یه بار پیام بده
                 self._notify_fail = True
-                self.toast("اعلان‌ها زمان‌بندی نشدن 😕 (صفحه‌ی اعلان‌ها رو ببین)", seconds=3)
+                self._notify_report("زمان‌بندی اعلان‌ها", f"{type(ex).__name__}: {str(ex)[:90]}")
 
     def notify_changed(self):
         """بعد از هر تغییر تو یادآوری‌ها صدا زده می‌شه"""
@@ -115,7 +118,7 @@ class NotifyMixin:
         if not self.notifier:
             return [self.s_card([
                 self.s_title("اعلان فقط تو برنامه‌ی نصب‌شده روی گوشی کار می‌کنه",
-                             "روی کامپیوتر (python main.py) یادآوری‌ها فقط ذخیره می‌شن.",
+                             "دلیل: " + getattr(self, "_notify_why", "نامشخص"),
                              ft.Icons.PHONE_ANDROID_ROUNDED),
             ])]
         out = [
@@ -147,14 +150,22 @@ class NotifyMixin:
         return out
 
     async def _notify_ask_permission(self, e=None):
+        err = ""
         try:
             ok = await self.notifier.request_permissions()
-        except Exception:
-            ok = False
-        self.toast("اجازه‌ی اعلان داده شد ✓" if ok else "اجازه داده نشد؛ از تنظیمات گوشی روشنش کن",
-                   seconds=2.5)
+        except Exception as ex:
+            ok, err = False, f"{type(ex).__name__}: {str(ex)[:90]}"
+        if ok:
+            self.toast("اجازه‌ی اعلان داده شد ✓", seconds=2.5)
+        else:
+            self._notify_report("اجازه‌ی اعلان", err)
         if ok:
             await self.sync_notifications()
+
+    def _notify_report(self, what, err=""):
+        """پیام خطا با دلیل واقعی، تا بشه ازش عکس گرفت"""
+        self.toast(f"{what} ناموفق بود" + (f"\n{err}" if err else
+                   " (احتمالاً از تنظیمات گوشی خاموشه)"), seconds=6)
 
     async def _notify_ask_exact(self, e=None):
         try:
@@ -163,8 +174,8 @@ class NotifyMixin:
                 return
             await self.notifier.request_exact_alarm_permission()
             self.toast("تو صفحه‌ی باز شده اجازه رو روشن کن و برگرد", seconds=3)
-        except Exception:
-            self.toast("این گوشی صفحه‌ی زنگ دقیق رو باز نکرد 😕")
+        except Exception as ex:
+            self._notify_report("زنگ دقیق", f"{type(ex).__name__}: {str(ex)[:90]}")
 
     async def _notify_test(self, e=None):
         try:
@@ -176,8 +187,8 @@ class NotifyMixin:
                 title="بانانوت 🍌", body="اعلان آزمایشی: همه‌چی درسته!",
             )
             self.toast("۱۰ ثانیه‌ی دیگه میاد…", seconds=2.5)
-        except Exception:
-            self.toast("اعلان آزمایشی ساخته نشد 😕")
+        except Exception as ex:
+            self._notify_report("اعلان آزمایشی", f"{type(ex).__name__}: {str(ex)[:90]}")
 
     async def _notify_open_settings(self, e=None):
         try:

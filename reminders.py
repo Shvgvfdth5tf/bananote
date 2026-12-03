@@ -304,6 +304,65 @@ class RemindersMixin:
             on_change=changed,
         )
 
+    def _rf_wheel(self, key, count):
+        """چرخ ساعت/دقیقه: فقط با کشیدن بالا و پایین؛ تایپ ندارد، پس مقدار نادرست نمی‌شه"""
+        c = self.colors
+        ROW_H = 44
+
+        def pick(e):
+            try:
+                i = int(e.data)
+            except (TypeError, ValueError):
+                i = getattr(e.control, "selected_index", 0)
+            self.rf[key] = max(0, min(count - 1, i))
+
+        cur = min(max(self.rf[key] or 0, 0), count - 1)
+        items = [
+            ft.Container(
+                alignment=CENTER,
+                content=ft.Text(fa(f"{i:02d}"), size=24, font_family=self.bold,
+                                color=c["text"]),
+            )
+            for i in range(count)
+        ]
+        try:
+            picker = ft.CupertinoPicker(
+                selected_index=cur,
+                item_extent=ROW_H,
+                magnification=1.15,
+                use_magnifier=True,
+                on_change=pick,
+                controls=items,
+            )
+        except Exception:
+            # اگه چرخ نبود: دکمه‌های بالا/پایین (باز هم بدون تایپ)
+            def step(d):
+                self.rf[key] = (cur + d) % count
+                self.refresh_sheet()
+            return ft.Container(
+                expand=True,
+                border_radius=18,
+                bgcolor=ft.Colors.with_opacity(0.05, c["tint"]),
+                content=ft.Column(
+                    spacing=0, horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                    controls=[
+                        ft.IconButton(icon=ft.Icons.KEYBOARD_ARROW_UP_ROUNDED,
+                                      icon_color=c["text"], on_click=lambda e: step(1)),
+                        ft.Text(fa(f"{cur:02d}"), size=24, font_family=self.bold,
+                                color=c["text"]),
+                        ft.IconButton(icon=ft.Icons.KEYBOARD_ARROW_DOWN_ROUNDED,
+                                      icon_color=c["text"], on_click=lambda e: step(-1)),
+                    ],
+                ),
+            )
+        return ft.Container(
+            expand=True,
+            height=ROW_H * 3,
+            border_radius=18,
+            bgcolor=ft.Colors.with_opacity(0.05, c["tint"]),
+            content=picker,
+        )
+
     def _rf_step_month(self, step):
         self.rf["m"] = (self.rf["m"] or 1) - 1
         self.rf["m"] = (self.rf["m"] + step) % 12 + 1
@@ -365,9 +424,9 @@ class RemindersMixin:
         if rf["has_time"]:
             time_items.append(
                 ft.Row(spacing=8, vertical_alignment=ft.CrossAxisAlignment.CENTER, controls=[
-                    self._rf_num("mm", "دقیقه", 2, pad=True),
-                    ft.Text(":", size=20, font_family=self.bold, color=c["text"]),
-                    self._rf_num("hh", "ساعت", 2, pad=True),
+                    self._rf_wheel("mm", 60),
+                    ft.Text(":", size=26, font_family=self.bold, color=c["text"]),
+                    self._rf_wheel("hh", 24),
                 ])
             )
             time_items.append(chips([

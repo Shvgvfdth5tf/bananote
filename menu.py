@@ -26,6 +26,7 @@ BOTTOM_LEFT = ft.Alignment(-1, 1)
 # کشیدن برای عوض کردن تب
 SWIPE_MIN = 80          # حداقل مسافت کشیدن (پیکسل)
 SWIPE_MIN_CONVERT = 150 # تو تب تبدیل بیشتر، تا با تقویم قاطی نشه
+SWIPE_DEBUG = False     # اگه کشیدن کار نکرد True کن؛ مقدار کشیدن تو پیام پایین نشون داده می‌شه
 SWIPE_LEFT_IS_NEXT = True   # اگه جهت برعکس حس شد، فقط این رو False کن
 
 ANIM = ft.Animation(420, ft.AnimationCurve.EASE_OUT_CUBIC)
@@ -62,16 +63,8 @@ class MenuMixin:
 
         content_area = ft.Container(
             left=0, right=0, top=CONTENT_TOP, bottom=0,
-            content=ft.GestureDetector(
-                expand=True,
-                drag_interval=30,
-                on_horizontal_drag_start=self._swipe_start,
-                on_horizontal_drag_update=self._swipe_update,
-                on_horizontal_drag_end=self._swipe_end,
-                content=ft.Column(
-                    scroll=ft.ScrollMode.AUTO,
-                    controls=[self.tab_host],
-                ),
+            content=self._swipe_area(
+                ft.Column(scroll=ft.ScrollMode.AUTO, controls=[self.tab_host])
             ),
         )
 
@@ -432,21 +425,56 @@ class MenuMixin:
         self.page.run_task(self._swap_content, self._tab_content(idx))
 
     # ---------- کشیدن برای عوض شدن تب ----------
+    def _swipe_area(self, child):
+        kw = dict(
+            expand=True,
+            on_horizontal_drag_start=self._swipe_start,
+            on_horizontal_drag_update=self._swipe_update,
+            on_horizontal_drag_end=self._swipe_end,
+            content=child,
+        )
+        if hasattr(ft, "HitTestBehavior"):       # کل سطح (حتی جاهای خالی) کشیدن رو بگیره
+            try:
+                return ft.GestureDetector(
+                    hit_test_behavior=ft.HitTestBehavior.TRANSLUCENT, **kw)
+            except Exception:
+                pass
+        return ft.GestureDetector(**kw)
+
+    @staticmethod
+    def _ev_dx(e):
+        """مقدار افقی حرکت از هر شکلی که رویداد داده بشه"""
+        for name in ("primary_delta", "delta_x"):
+            v = getattr(e, name, None)
+            if isinstance(v, (int, float)):
+                return float(v)
+        for name in ("local_delta", "global_delta"):
+            d = getattr(e, name, None)
+            if d is None:
+                continue
+            for k in ("x", "dx"):
+                v = d.get(k) if isinstance(d, dict) else getattr(d, k, None)
+                if isinstance(v, (int, float)):
+                    return float(v)
+        return 0.0
+
     def _swipe_start(self, e):
         self._swipe_dx = 0.0
 
     def _swipe_update(self, e):
-        d = getattr(e, "primary_delta", None)
-        if d is None:
-            ld = getattr(e, "local_delta", None)
-            d = getattr(ld, "x", None) if ld is not None else None
-        if d is None:
-            d = getattr(e, "delta_x", 0) or 0
-        self._swipe_dx = getattr(self, "_swipe_dx", 0.0) + float(d)
+        self._swipe_dx = getattr(self, "_swipe_dx", 0.0) + self._ev_dx(e)
 
     def _swipe_end(self, e):
         dx = getattr(self, "_swipe_dx", 0.0)
         self._swipe_dx = 0.0
+        if abs(dx) < 1:                           # اگه به‌روزرسانی‌ای نیومد، از سرعت پایانی
+            for name in ("primary_velocity", "velocity_x"):
+                v = getattr(e, name, None)
+                if isinstance(v, (int, float)) and abs(v) > 300:
+                    dx = 200.0 if v > 0 else -200.0
+                    break
+        if SWIPE_DEBUG:
+            self.toast(f"dx = {dx:.0f}")
         if (getattr(self, "locked", False) or self.sheet_open or self.trash_open
                 or self.panel_open_any()):
             return
