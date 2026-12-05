@@ -13,6 +13,7 @@ CONVERT_TAB = 3
 RED = "#FF5A5F"
 WEEK_SHORT = ["ش", "ی", "د", "س", "چ", "پ", "ج"]
 CELL_H = 54
+REM_DOT = "#FF4D8D"      # رنگ نقطه‌ی یادآوری
 
 
 class CalendarMixin:
@@ -45,6 +46,9 @@ class CalendarMixin:
                 note_days.add(datetime.fromisoformat(n["created"]).date())
             except (KeyError, ValueError):
                 pass
+
+        # روزهایی که یادآوری دارن (تکراری‌ها هم)
+        rem_map = self.reminders_by_day(first, last)      # از RemindersMixin
 
         # ---- سربرگ ماه ----
         h1 = gregorian_to_hijri(first.year, first.month, first.day, off)
@@ -110,7 +114,8 @@ class CalendarMixin:
             if evs:
                 month_events.append((day, g, evs))
             cells.append(self._cal_cell(day, g, holiday, g == today,
-                                        g == self.cal_sel, g in note_days, off, light))
+                                        g == self.cal_sel, g in note_days, off, light,
+                                        g in rem_map))
         while len(cells) % 7:
             cells.append(ft.Container(expand=True, height=CELL_H))
         grid = ft.Column(
@@ -133,7 +138,8 @@ class CalendarMixin:
             ],
         )
 
-    def _cal_cell(self, day, g, holiday, is_today, selected, has_note, off, light):
+    def _cal_cell(self, day, g, holiday, is_today, selected, has_note, off, light,
+                  has_rem=False):
         c = self.colors
         _, _, hd = gregorian_to_hijri(g.year, g.month, g.day, off)
         fg = self.tab_fg(CONVERT_TAB) if is_today else (RED if holiday else c["text"])
@@ -157,10 +163,19 @@ class CalendarMixin:
                 controls=[
                     ft.Text(fa(day), size=15, font_family=self.bold, color=fg),
                     ft.Text(fa(f"{g.day}·{hd}"), size=9, color=small),
-                    ft.Container(
-                        width=4, height=4,
-                        border_radius=2,
-                        bgcolor=(fg if is_today else light) if has_note else None,
+                    ft.Row(
+                        spacing=3, tight=True,
+                        alignment=ft.MainAxisAlignment.CENTER,
+                        controls=[
+                            ft.Container(
+                                width=4, height=4, border_radius=2,
+                                bgcolor=(fg if is_today else light) if has_note else None,
+                            ),
+                            ft.Container(
+                                width=4, height=4, border_radius=2,
+                                bgcolor=(fg if is_today else REM_DOT) if has_rem else None,
+                            ),
+                        ],
                     ),
                 ],
             ),
@@ -201,6 +216,41 @@ class CalendarMixin:
                     ft.Text(t, size=13, color=RED if hol else c["text"], expand=True),
                 ])
             )
+
+        # یادآوری‌های این روز
+        day_rems = self.reminders_by_day(g, g).get(g, [])
+        if day_rems:
+            controls.append(ft.Divider(height=1, color=ft.Colors.with_opacity(0.08, self.colors["tint"])))
+            for r in sorted(day_rems, key=lambda x: x.get("time") or ""):
+                controls.append(
+                    ft.Container(
+                        border_radius=14,
+                        padding=ft.Padding.symmetric(horizontal=10, vertical=8),
+                        bgcolor=ft.Colors.with_opacity(0.05, self.colors["tint"]),
+                        ink=True,
+                        on_click=lambda e, i=r["id"]: self._cal_open_reminder(i),
+                        content=ft.Row(spacing=8, controls=[
+                            ft.Icon(ft.Icons.ALARM_ROUNDED, size=16, color=REM_DOT),
+                            ft.Text(r["title"], size=13, color=c["text"], max_lines=1,
+                                    overflow=ft.TextOverflow.ELLIPSIS, expand=True),
+                            ft.Text(fa(r["time"]) if r.get("time") else "", size=12,
+                                    color=c["subtext"]),
+                        ]),
+                    )
+                )
+        controls.append(
+            ft.Container(
+                border_radius=14,
+                padding=ft.Padding.symmetric(horizontal=10, vertical=8),
+                ink=True,
+                on_click=lambda e, d=g: self._cal_add_reminder(d),
+                content=ft.Row(spacing=8, controls=[
+                    ft.Icon(ft.Icons.ADD_ALARM_ROUNDED, size=16, color=REM_DOT),
+                    ft.Text("یادآوری برای این روز", size=13, color=REM_DOT,
+                            font_family=self.bold),
+                ]),
+            )
+        )
 
         # یادداشت‌های این روز
         day_notes = []
@@ -271,6 +321,14 @@ class CalendarMixin:
             self.cal_sel = today
         self._build_calendar()
         self.page.update()
+
+    def _cal_open_reminder(self, rid):
+        self.switch_tab(2)
+        self.page.run_task(self.open_reminder_form, rid, None)
+
+    def _cal_add_reminder(self, g):
+        self.switch_tab(2)
+        self.page.run_task(self.open_reminder_form, None, g)
 
     def _cal_select(self, g):
         if g == self.cal_sel:

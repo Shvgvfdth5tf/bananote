@@ -79,6 +79,12 @@ class NotifyMixin:
         if not n:
             return
         try:
+            # اجازه‌ی اعلان: اگه هنوز تصمیمی نگرفته باشی، همین‌جا پنجره‌ی اندروید میاد
+            # (اگه قبلاً داده یا رد شده باشه، بی‌صدا رد می‌شه)
+            try:
+                await n.request_permissions()
+            except Exception:
+                pass
             await n.cancel_all_pending()
             exact = False
             try:

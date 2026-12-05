@@ -10,7 +10,7 @@ dependencies = [
 
 [tool.flet]
 org = "ir.raz"            # شناسه‌ی برنامه می‌شه: ir.raz.bananote
-product = "بانانوت"
+product = "Bananote"
 company = "Raz"
 copyright = "Copyright (C) 2026 Raz"
 
