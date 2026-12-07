@@ -8,7 +8,7 @@ TABS = [
     ("افزودن یادداشت", ft.Icons.ADD_CIRCLE_OUTLINE_ROUNDED, ["#FF8A00", "#FFE14D"], "#2A1A00"),
     ("یادداشت‌ها", ft.Icons.STICKY_NOTE_2_OUTLINED, ["#7C5CFF", "#3EC6FF"], "white"),
     ("یادآوری‌ها", ft.Icons.ALARM_ROUNDED, ["#C2185B", "#FF5A5F"], "white"),
-    ("تبدیل", ft.Icons.SWAP_HORIZ_ROUNDED, ["#0F9D8A", "#4ADE80"], "white"),
+    ("تبدیل و تاریخ", ft.Icons.SWAP_HORIZ_ROUNDED, ["#0F9D8A", "#4ADE80"], "white"),
 ]
 
 PAD_H = 16      # فاصله‌ی کناره‌های صفحه
@@ -27,7 +27,7 @@ BOTTOM_LEFT = ft.Alignment(-1, 1)
 SWIPE_MIN = 80          # حداقل مسافت کشیدن (پیکسل)
 SWIPE_MIN_CONVERT = 150 # تو تب تبدیل بیشتر، تا با تقویم قاطی نشه
 SWIPE_DEBUG = False     # اگه کشیدن کار نکرد True کن؛ مقدار کشیدن تو پیام پایین نشون داده می‌شه
-SWIPE_LEFT_IS_NEXT = True   # اگه جهت برعکس حس شد، فقط این رو False کن
+SWIPE_LEFT_IS_NEXT = False   # اگه جهت برعکس حس شد، فقط این رو False کن
 
 ANIM = ft.Animation(420, ft.AnimationCurve.EASE_OUT_CUBIC)
 POP = ft.Animation(480, ft.AnimationCurve.EASE_OUT_BACK)
@@ -40,6 +40,8 @@ class MenuMixin:
     def show_menu(self, tab=0, sheet=None):
         """sheet: اگه داده بشه، اون صفحه‌ی تنظیمات از اول باز ساخته می‌شه (بدون چشمک)"""
         self.clear_screen()
+        self._fx_setup_audio()          # صدای تم VIP (از VipFxMixin)
+        self.pro_check_once()           # چک خرید VIP از مایکت (از ProMixin)
         self.current_tab = tab
         self.settings_angle = 0.0
         self._painted_idx = None
@@ -51,6 +53,9 @@ class MenuMixin:
         self._build_trash()             # از TrashMixin
         self._build_sheet()             # از SheetMixin
         self._build_toast()
+        if self.is_vip():               # پس‌زمینه‌ی گرادیانتی برای صفحه‌های روی محتوا
+            self.sheet_layer.gradient = self.vip_bg_gradient()
+            self.trash_layer.gradient = self.vip_bg_gradient()
 
         # جای محتوای تب — انیمیشنش فقط موقع عوض شدن تب اجرا می‌شه
         self.tab_host = ft.Container(
@@ -58,7 +63,7 @@ class MenuMixin:
             opacity=1,
             scale=1,
             animate_opacity=ft.Animation(160, ft.AnimationCurve.EASE_OUT),
-            animate_scale=ft.Animation(380, ft.AnimationCurve.EASE_OUT_BACK),
+            animate_scale=self.fx_anim(380, ft.AnimationCurve.EASE_OUT_BACK, move=True),
         )
 
         content_area = ft.Container(
@@ -87,20 +92,30 @@ class MenuMixin:
         )
 
         self.page.on_resize = self._on_resize
-        self.page.add(
-            ft.SafeArea(
+        main = ft.SafeArea(
+            expand=True,
+            content=ft.Container(
                 expand=True,
-                content=ft.Container(
+                padding=ft.Padding.only(left=PAD_H, right=PAD_H, top=16, bottom=8),
+                content=ft.Column(
                     expand=True,
-                    padding=ft.Padding.only(left=PAD_H, right=PAD_H, top=16, bottom=8),
-                    content=ft.Column(
-                        expand=True,
-                        spacing=8,
-                        controls=[self.tab_bar, body],
-                    ),
+                    spacing=8,
+                    controls=[self.tab_bar, body],
                 ),
-            )
+            ),
         )
+        fx_bg = self._build_fx()        # گرادیانت و ذرات (فقط تم VIP)
+        flash = self._build_flash()
+        if fx_bg is None:
+            self.page.add(main)
+        else:
+            layers = [
+                fx_bg,
+                ft.Container(left=0, right=0, top=0, bottom=0, content=main),
+            ]
+            if flash is not None:
+                layers.append(flash)
+            self.page.add(ft.Stack(expand=True, controls=layers))
         if sheet:                       # بازسازی بعد از عوض شدن فونت/پس‌زمینه
             self._sheet = sheet
             self._fill_sheet()
@@ -112,23 +127,37 @@ class MenuMixin:
         self._layout_tabbar()
         self._paint_all()
         self.page.update()
+        self.fx_start()                 # ضربان نور و ذرات (VipFxMixin)
 
     # ---------- ابزار رنگ ----------
     def _gradient(self, idx):
         return ft.LinearGradient(
             begin=TOP_RIGHT,
             end=BOTTOM_LEFT,
-            colors=TABS[idx][2],
+            colors=self._accent_colors(idx),
         )
+
+    def _accent_colors(self, idx):
+        """رنگ‌های اصلی؛ اگه تم VIP فعال باشه، گرادیانت اون رو می‌ده"""
+        vip = getattr(self, "vip_gradient", None)
+        return list(vip) if vip else TABS[idx][2]
 
     def _glow(self, idx, blur=18):
         return ft.BoxShadow(
             blur_radius=blur,
-            color=ft.Colors.with_opacity(0.45, TABS[idx][2][0]),
+            color=ft.Colors.with_opacity(0.45, self._accent_colors(idx)[0]),
             offset=ft.Offset(0, 4),
         )
 
     def tab_fg(self, idx):
+        vip = getattr(self, "vip_gradient", None)
+        if vip:
+            # روی رنگ روشن، متن تیره؛ روی رنگ تیره، متن سفید
+            lum = sum(
+                0.299 * int(h[1:3], 16) + 0.587 * int(h[3:5], 16) + 0.114 * int(h[5:7], 16)
+                for h in vip
+            ) / len(vip)
+            return "#101018" if lum > 150 else "white"
         return TABS[idx][3]
 
     # ---------- نوار تب ----------
@@ -139,8 +168,8 @@ class MenuMixin:
             top=BAR_PAD,
             height=BAR_H - BAR_PAD * 2,
             border_radius=18,
-            animate=ANIM,
-            animate_position=ANIM,
+            animate=self.fx_anim(420, ft.AnimationCurve.EASE_OUT_CUBIC),
+            animate_position=self.fx_anim(420, ft.AnimationCurve.EASE_OUT_CUBIC, move=True),
         )
 
         self.tab_icons, self.tab_texts, self.tab_icon_boxes = [], [], []
@@ -148,7 +177,7 @@ class MenuMixin:
         for i, (title, icon, _, _) in enumerate(TABS):
             ic = ft.Icon(icon, size=22)
             tx = ft.Text(title, size=11, font_family=self.bold, max_lines=1)
-            box = ft.Container(content=ic, animate_scale=POP)
+            box = ft.Container(content=ic, animate_scale=self.fx_anim(480, ft.AnimationCurve.EASE_OUT_BACK, move=True))
             self.tab_icons.append(ic)
             self.tab_texts.append(tx)
             self.tab_icon_boxes.append(box)
@@ -205,11 +234,11 @@ class MenuMixin:
             border_radius=BTN / 2,
             alignment=CENTER,
             ink=True,
-            on_click=on_click,
+            on_click=self.fx_click(on_click),
             content=content,
-            animate=ANIM,
-            animate_rotation=POP,
-            animate_scale=POP,
+            animate=self.fx_anim(420, ft.AnimationCurve.EASE_OUT_CUBIC),
+            animate_rotation=self.fx_anim(480, ft.AnimationCurve.EASE_OUT_BACK, move=True),
+            animate_scale=self.fx_anim(480, ft.AnimationCurve.EASE_OUT_BACK, move=True),
             animate_opacity=ft.Animation(250, ft.AnimationCurve.EASE_OUT),
             rotate=ft.Rotate(0, alignment=CENTER),
             scale=1,
@@ -248,8 +277,8 @@ class MenuMixin:
             BTN_INSET * 5 + BTN * 2,
         )
         # تیک کمی دیرتر از «جدید» می‌پره بیرون (حالت موجی)
-        self.tick_btn.animate_scale = ft.Animation(600, ft.AnimationCurve.EASE_OUT_BACK)
-        self.tick_btn.animate_rotation = ft.Animation(600, ft.AnimationCurve.EASE_OUT_BACK)
+        self.tick_btn.animate_scale = self.fx_anim(600, ft.AnimationCurve.EASE_OUT_BACK, move=True)
+        self.tick_btn.animate_rotation = self.fx_anim(600, ft.AnimationCurve.EASE_OUT_BACK, move=True)
 
     # ---------- رنگ‌آمیزی و انیمیشن ----------
     def _paint_all(self):
@@ -338,7 +367,7 @@ class MenuMixin:
             opacity=0,
             offset=ft.Offset(0, 0.6),
             animate_opacity=ft.Animation(200, ft.AnimationCurve.EASE_OUT),
-            animate_offset=ft.Animation(320, ft.AnimationCurve.EASE_OUT_BACK),
+            animate_offset=self.fx_anim(320, ft.AnimationCurve.EASE_OUT_BACK, move=True),
             content=ft.Row(alignment=ft.MainAxisAlignment.CENTER, controls=[self.toast_pill]),
         )
         self._toast_token = 0
@@ -355,7 +384,7 @@ class MenuMixin:
                 if on_action:
                     on_action(e)
             self.toast_action.content = ft.Text(
-                action, size=13, font_family=self.bold, color=TABS[self.current_tab][2][1]
+                action, size=13, font_family=self.bold, color=self._accent_colors(self.current_tab)[1]
             )
             self.toast_action.on_click = clicked
             self.toast_action.visible = True
@@ -410,6 +439,7 @@ class MenuMixin:
         if idx == self.current_tab:
             return
         # چرخش چرخ‌دنده در جهت حرکت تب
+        self.play_fx("tap")
         direction = 1 if idx > self.current_tab else -1
         self.settings_angle += direction * math.pi
         self.current_tab = idx

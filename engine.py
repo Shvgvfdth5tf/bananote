@@ -15,6 +15,7 @@ from lock import LockMixin
 from about import AboutMixin
 from reminders import RemindersMixin
 from notify import NotifyMixin
+from pro import ProMixin
 
 # ---------- رنگ‌ها ----------
 BG = "#0F1117"
@@ -27,7 +28,7 @@ ACCENT_2 = "#3EC6FF"
 
 class Engine(MenuMixin, SettingsMixin, StorageMixin, NotesMixin, TrashMixin, MemoriesMixin,
              ConvertMixin, UnitsMixin, CalendarMixin, SheetMixin, AppearanceMixin,
-             BackupMixin, LockMixin, AboutMixin, RemindersMixin, NotifyMixin):
+             BackupMixin, LockMixin, AboutMixin, RemindersMixin, NotifyMixin, ProMixin):
     """هسته‌ی برنامه — هر بخش جدید به شکل Mixin به این کلاس اضافه می‌شود."""
 
     def __init__(self, page: ft.Page):
@@ -39,22 +40,22 @@ class Engine(MenuMixin, SettingsMixin, StorageMixin, NotesMixin, TrashMixin, Mem
             "subtext": SUBTEXT,
             "accent": ACCENT,
             "accent2": ACCENT_2,
-            "tint": "white",      # رنگ سایه‌روشن‌ها (تو پس‌زمینه‌ی روشن مشکی می‌شه)
+            "tint": "white",
         }
         self.locked = False
-        self.init_notifications()      # از NotifyMixin (فقط روی گوشی)
+        self.vip_gradient = None
+        self.init_notifications()
         self.load_data()
-        self.auto_backup()             # نسخه‌ی خودکار روزانه (از BackupMixin)
+        self.auto_backup()
         self.init_editor()
         self.setup_page()
-        # پس‌زمینه‌ی انتخابی + رنگ متن‌ها و کارت‌ها (از AppearanceMixin)
         self.apply_background(self.get_setting("background", BG), save=False)
 
-        if self.lock_enabled():        # از LockMixin
+        if self.lock_enabled():
             self.show_lock()
         else:
             self.show_menu()
-        self.notify_changed()          # اعلان‌ها با لیست فعلی هماهنگ بشن
+        self.notify_changed()
 
     def setup_page(self):
         p = self.page
@@ -65,16 +66,13 @@ class Engine(MenuMixin, SettingsMixin, StorageMixin, NotesMixin, TrashMixin, Mem
         p.bgcolor = self.colors["bg"]
         p.theme_mode = ft.ThemeMode.DARK
 
-        # اندازه‌ی عمودی شبیه گوشی (روی دسکتاپ برای تست)
         p.window.width = 400
         p.window.height = 820
         p.window.resizable = False
 
-        # همه‌ی فونت‌ها ثبت می‌شن تا عوض کردنشون فوری باشه (از AppearanceMixin)
         p.fonts = all_fonts()
         self.apply_font(self.get_setting("font", "vazir"))
 
-        # پس‌زمینه ← ذخیره‌ی فوری؛ برگشت بعد از مدتی ← قفل (از LockMixin)
         p.on_app_lifecycle_state_change = self.on_lifecycle
 
     def clear_screen(self):
@@ -82,7 +80,6 @@ class Engine(MenuMixin, SettingsMixin, StorageMixin, NotesMixin, TrashMixin, Mem
         self.page.floating_action_button = None
 
     def toast(self, msg: str, action: str = None, on_action=None, seconds: float = 1.8):
-        """پیام کوچیک پایین صفحه (ساخته‌شده در menu.py)"""
         if self.locked:
             return
         self.page.run_task(self._show_toast, msg, action, on_action, seconds)

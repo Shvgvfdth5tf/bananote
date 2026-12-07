@@ -1,18 +1,17 @@
 import os
+from urllib.parse import quote
 import flet as ft
 
 from menu import CENTER
+from appearance_vip import VIP_BACKGROUNDS, VipAppearanceMixin
+from vip_fx import VipFxMixin
 
 # (اسم، پس‌زمینه، کارت، متن، متن کم‌رنگ، رنگ سایه‌روشن، روشنه؟)
 BACKGROUNDS = [
     ("شب", "#0F1117", "#1A1D27", "#ECEEF5", "#8A8FA3", "white", False),
-    ("سرمه‌ای", "#0B1324", "#17213A", "#ECEEF5", "#8C96B0", "white", False),
-    ("بادمجونی", "#160F22", "#231A33", "#EEEAF5", "#988EAB", "white", False),
     ("جنگلی", "#0B1713", "#162620", "#EAF3EE", "#8AA398", "white", False),
-    ("قهوه‌ای", "#18110B", "#271D15", "#F3EDE6", "#A39484", "white", False),
     ("مشکی کامل", "#000000", "#141414", "#EDEDED", "#8E8E8E", "white", False),
     ("سفید", "#F3F4F8", "#FFFFFF", "#1B1D26", "#6B7083", "black", True),
-    ("کرمی", "#F4ECDC", "#FFF9EE", "#2E2618", "#7D715C", "black", True),
     ("موزی", "#FFE27A", "#FFF4C7", "#2A1A00", "#7A5A12", "black", True),
 ]
 DEFAULT_BG = BACKGROUNDS[0][1]
@@ -21,8 +20,6 @@ _CDN = "https://cdn.jsdelivr.net"
 _BASE = os.path.dirname(os.path.abspath(__file__))
 FONTS_DIR = os.path.join(_BASE, "assets", "fonts")
 
-# کلید: (اسم فارسی، فایل معمولی، فایل ضخیم، [آدرس‌های اینترنتی پوشه])
-# (شبنم و صمیم برداشته شدن: از روی وزیرمتن ساخته شدن و تقریباً شکل همن)
 FONTS = {
     "vazir": ("وزیرمتن", "Vazirmatn-Regular.ttf", "Vazirmatn-Bold.ttf",
               [f"{_CDN}/gh/rastikerdar/vazirmatn@v33.003/fonts/ttf"]),
@@ -31,26 +28,49 @@ FONTS = {
     "parastoo": ("پرستو", "Parastoo.ttf", "Parastoo-Bold.ttf",
                  [f"{_CDN}/npm/parastoo-font@2.0.1/dist",
                   f"{_CDN}/npm/parastoo-font@2.0.1"]),
-    "gandom": ("گندم", "Gandom.ttf", "Gandom.ttf",      # فقط یه وزن داره
+    "gandom": ("گندم", "Gandom.ttf", "Gandom.ttf",
                [f"{_CDN}/npm/gandom-font@0.8.0/dist",
                 f"{_CDN}/npm/gandom-font@0.8.0"]),
 }
 
+# ---------- فونت‌های ویژه (همه با مجوز آزاد SIL OFL) ----------
+_GF = lambda d: [f"{_CDN}/gh/google/fonts@main/ofl/{d}",
+                 f"https://raw.githubusercontent.com/google/fonts/main/ofl/{d}"]
+_RK = lambda r: [f"{_CDN}/gh/rastikerdar/{r}/dist",
+                 f"https://raw.githubusercontent.com/rastikerdar/{r}/master/dist"]
+
+VIP_FONTS = {
+    "shabnam": ("شبنم", "Shabnam.ttf", "Shabnam-Bold.ttf", _RK("shabnam-font")),
+    "samim": ("صمیم", "Samim.ttf", "Samim-Bold.ttf", _RK("samim-font")),
+    "lalezar": ("لاله‌زار", "Lalezar-Regular.ttf", "Lalezar-Regular.ttf", _GF("lalezar")),
+    "amiri": ("امیری", "Amiri-Regular.ttf", "Amiri-Bold.ttf", _GF("amiri")),
+    "scheherazade": ("شهرزاد", "ScheherazadeNew-Regular.ttf", "ScheherazadeNew-Bold.ttf",
+                     _GF("scheherazadenew")),
+    "arefruqaa": ("عارف رقعه", "ArefRuqaa-Regular.ttf", "ArefRuqaa-Bold.ttf", _GF("arefruqaa")),
+    "harmattan": ("هارماتان", "Harmattan-Regular.ttf", "Harmattan-Bold.ttf", _GF("harmattan")),
+    "lateef": ("لطیف", "Lateef-Regular.ttf", "Lateef-Bold.ttf", _GF("lateef")),
+    "kufi": ("کوفی", "NotoKufiArabic-VF.ttf", "NotoKufiArabic-VF.ttf", _GF("notokufiarabic")),
+    "naskh": ("نسخ", "NotoNaskhArabic-VF.ttf", "NotoNaskhArabic-VF.ttf", _GF("notonaskharabic")),
+}
+# اسم فایل روی سرور (فونت‌های متغیر اسم دیگه‌ای دارن)
+REMOTE_NAMES = {
+    "NotoKufiArabic-VF.ttf": "NotoKufiArabic[wght].ttf",
+    "NotoNaskhArabic-VF.ttf": "NotoNaskhArabic[wght].ttf",
+}
+ALL_FONTS = {**FONTS, **VIP_FONTS}
+
 
 def _font_src(fname, url_dirs):
-    """اگه فایل فونت تو assets/fonts باشه از همون (آفلاین)، وگرنه از اینترنت
-    تو APK همیشه از assets (فونت‌ها موقع ساخت داخل برنامه می‌رن)"""
     on_device = bool(os.getenv("FLET_APP_STORAGE_DATA"))
     if on_device or os.path.exists(os.path.join(FONTS_DIR, fname)):
         return f"fonts/{fname}"
-    return f"{url_dirs[0]}/{fname}"
+    remote = quote(REMOTE_NAMES.get(fname, fname))
+    return f"{url_dirs[0]}/{remote}"
 
 
 def all_fonts():
-    """همه‌ی فونت‌ها از اول ثبت می‌شن تا عوض کردنشون فوری باشه:
-    F-vazir / F-vazir-b ، F-sahel / F-sahel-b و ..."""
     fonts = {}
-    for key, (_, reg, bold, url_dirs) in FONTS.items():
+    for key, (_, reg, bold, url_dirs) in ALL_FONTS.items():
         fonts[f"F-{key}"] = _font_src(reg, url_dirs)
         fonts[f"F-{key}-b"] = _font_src(bold, url_dirs)
     return fonts
@@ -63,19 +83,15 @@ def find_background(color):
     return BACKGROUNDS[0]
 
 
-# (اسم، ضریب)
 TEXT_SIZES = [("کوچیک", 0.9), ("معمولی", 1.0), ("بزرگ", 1.15), ("خیلی بزرگ", 1.3)]
-
 SAMPLE = "بانانوت، دفترچه‌ی روزهای تو 🍌"
 
 
-class AppearanceMixin:
+class AppearanceMixin(VipAppearanceMixin, VipFxMixin):
     """تنظیمات ظاهر: پس‌زمینه، فونت، اندازه‌ی متن"""
 
-    # ---------- مقدارها ----------
     def apply_font(self, key):
-        """فونت کل برنامه: متن معمولی از تم، متن ضخیم از self.bold"""
-        if key not in FONTS:
+        if key not in ALL_FONTS or (key in VIP_FONTS and not self.is_pro()):
             key = "vazir"
         self.regular = f"F-{key}"
         self.bold = f"F-{key}-b"
@@ -89,6 +105,23 @@ class AppearanceMixin:
 
     def apply_background(self, color, save=True):
         """رنگ‌های کل برنامه از روی پس‌زمینه (تیره یا روشن)"""
+        # اول چک کن آیا تم VIP هست یا نه
+        vip_theme = self.get_vip_theme(color) if self.is_pro() else None
+        if vip_theme:
+            _, _, bg, surface, text, subtext, tint, light, grad = vip_theme
+            self.colors.update({
+                "bg": bg, "surface": surface, "text": text,
+                "subtext": subtext, "tint": tint,
+            })
+            self.vip_gradient = grad   # رنگ‌های اصلی کل برنامه می‌شه گرادیانت VIP
+            self.page.bgcolor = bg
+            self.page.theme_mode = ft.ThemeMode.LIGHT if light else ft.ThemeMode.DARK
+            if save:
+                self.set_setting("background", color)
+            return
+
+        # اگه VIP نبود، تم‌های معمولی رو اعمال کن
+        self.vip_gradient = None
         _, bg, surface, text, subtext, tint, light = find_background(color)
         self.colors.update({
             "bg": bg, "surface": surface, "text": text,
@@ -100,18 +133,15 @@ class AppearanceMixin:
             self.set_setting("background", bg)
 
     def _rebuild_keep_sheet(self):
-        """کل صفحه از نو ساخته می‌شه، ولی همون تب و همون صفحه‌ی تنظیمات باز می‌مونه
-        (همه تو یه به‌روزرسانی، پس هیچ چیزی چشمک نمی‌زنه)"""
         self.show_menu(tab=self.current_tab, sheet=self._sheet)
 
-    # ---------- پس‌زمینه ----------
     async def open_background_page(self):
         await self.open_sheet("تغییر پس‌زمینه", "یه رنگ برای پشت برنامه انتخاب کن",
                               self._background_controls)
 
     def _background_controls(self):
         c = self.colors
-        current = self.colors["bg"]
+        current = "" if self.vip_gradient else self.colors["bg"]
         light_c = self._gradient(self.current_tab).colors[1]
         tiles = []
         for name, bg, surface, text, subtext, tint, _ in BACKGROUNDS:
@@ -166,19 +196,28 @@ class AppearanceMixin:
                     ),
                 )
             )
+
+        # تم‌های VIP
+        vip_tiles = self._vip_background_controls()
+
         return [
+            ft.Text("تم‌های ویژه ✨", size=14, font_family=self.bold, color=c["text"]),
+            ft.Row(wrap=True, spacing=12, run_spacing=14,
+                   alignment=ft.MainAxisAlignment.CENTER, controls=vip_tiles),
+            ft.Divider(color=ft.Colors.with_opacity(0.1, c["tint"])),
+            *self._fx_toggle_cards(),
+            ft.Text("تم‌های عادی", size=14, font_family=self.bold, color=c["text"]),
             ft.Row(wrap=True, spacing=12, run_spacing=14,
                    alignment=ft.MainAxisAlignment.CENTER, controls=tiles),
         ]
 
     def _pick_background(self, color):
-        if color.lower() == self.colors["bg"].lower():
+        if color.lower() == self.colors["bg"].lower() and not self.vip_gradient:
             return
         self.apply_background(color)
         self._rebuild_keep_sheet()
         self.toast("پس‌زمینه عوض شد ✓")
 
-    # ---------- فونت ----------
     async def open_fonts_page(self):
         await self.open_sheet("فونت‌ها", "هر فونت با شکل خودش نوشته شده",
                               self._fonts_controls)
@@ -188,7 +227,10 @@ class AppearanceMixin:
         current = self.get_setting("font", "vazir")
         light_c = self._gradient(self.current_tab).colors[1]
         cards = []
-        for key, (name, _, _, _) in FONTS.items():
+        for key, (name, _, _, _) in ALL_FONTS.items():
+            if key == next(iter(VIP_FONTS)):
+                cards.append(ft.Text("فونت‌های ویژه ✨", size=14, font_family=self.bold,
+                                     color=c["text"]))
             selected = key == current
             card = self.s_card(
                 [
@@ -197,8 +239,10 @@ class AppearanceMixin:
                         controls=[
                             ft.Text(name, size=18, font_family=f"F-{key}-b",
                                     color=c["text"], expand=True),
-                            ft.Icon(ft.Icons.CHECK_CIRCLE_ROUNDED, size=22,
-                                    color=light_c, visible=selected),
+                            ft.Icon(ft.Icons.LOCK_ROUNDED if (key in VIP_FONTS and not self.is_pro())
+                                    else ft.Icons.CHECK_CIRCLE_ROUNDED, size=22,
+                                    color=light_c,
+                                    visible=selected or (key in VIP_FONTS and not self.is_pro())),
                         ],
                     ),
                     ft.Text(SAMPLE, size=15, font_family=f"F-{key}", color=c["subtext"]),
@@ -219,12 +263,14 @@ class AppearanceMixin:
     def _pick_font(self, key):
         if key == self.get_setting("font", "vazir"):
             return
+        if key in VIP_FONTS and not self.is_pro():
+            self.pro_offer("این فونت")
+            return
         self.set_setting("font", key)
         self.apply_font(key)
         self._rebuild_keep_sheet()
-        self.toast(f"فونت شد «{FONTS[key][0]}» ✓")
+        self.toast(f"فونت شد «{ALL_FONTS[key][0]}» ✓")
 
-    # ---------- اندازه‌ی متن ----------
     async def open_text_size_page(self):
         await self.open_sheet("اندازه‌ی متن", "برای نوشتن و خوندن یادداشت‌ها",
                               self._text_size_controls)
@@ -255,7 +301,6 @@ class AppearanceMixin:
     def _pick_text_size(self, val):
         self.set_setting("text_scale", val)
         self.refresh_sheet(update=False)
-        # محتوای تب زیر این صفحه هم همون لحظه با اندازه‌ی جدید ساخته بشه
         if self.current_tab in (0, 1):
             self.replace_content(self._tab_content(self.current_tab))
         self.page.update()

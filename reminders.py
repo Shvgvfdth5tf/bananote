@@ -190,14 +190,6 @@ class RemindersMixin:
         if r.get("note"):
             body.append(ft.Text(r["note"], size=12 * s, color=c["subtext"], max_lines=2,
                                 overflow=ft.TextOverflow.ELLIPSIS))
-        linked = next((n for n in self.data["notes"] if n["id"] == r.get("note_id")), None)
-        link_btn = ft.IconButton(
-            icon=ft.Icons.STICKY_NOTE_2_OUTLINED, icon_size=20,
-            icon_color=self._gradient(idx).colors[1],
-            tooltip="باز کردن یادداشت وصل‌شده",
-            visible=linked is not None,
-            on_click=lambda e, i=r.get("note_id"): self.open_note(i),
-        )
         delete = ft.IconButton(
             icon=ft.Icons.DELETE_OUTLINE_ROUNDED, icon_size=20, icon_color=c["subtext"],
             tooltip="حذف",
@@ -215,7 +207,7 @@ class RemindersMixin:
                 controls=[check,
                           ft.Container(expand=True, opacity=0.55 if done else 1,
                                        content=ft.Column(spacing=2, controls=body)),
-                          link_btn, delete],
+                          delete],
             ),
         )
 
@@ -264,13 +256,11 @@ class RemindersMixin:
             self.rf = {"id": rid, "title": r["title"], "note": r.get("note", ""),
                        "y": y, "m": m, "d": dd, "has_time": bool(r.get("time")),
                        "hh": hh if hh is not None else 8, "mm": mm if mm is not None else 0,
-                       "repeat": r.get("repeat", "none"),
-                       "note_id": r.get("note_id", "")}
+                       "repeat": r.get("repeat", "none")}
         else:
             y, m, dd = today_jalali()
             self.rf = {"id": None, "title": "", "note": "", "y": y, "m": m, "d": dd,
-                       "has_time": False, "hh": 8, "mm": 0, "repeat": "none",
-                       "note_id": ""}
+                       "has_time": False, "hh": 8, "mm": 0, "repeat": "none"}
             if day:
                 self.rf["y"], self.rf["m"], self.rf["d"] = gregorian_to_jalali(
                     day.year, day.month, day.day)
@@ -476,26 +466,12 @@ class RemindersMixin:
                         "(مثلاً تولد ۱۲ مهر، هر سال ۱۲ مهر)."),
         ])
 
-        notes = [n for n in self.data["notes"]][:8]
-        link_items = [label("وصل کردن به یادداشت (اختیاری)")]
-        if notes:
-            link_items.append(chips(
-                [chip("هیچ‌کدوم", not rf["note_id"], lambda e: self._rf_set(note_id=""))]
-                + [chip((n["title"] or "بدون عنوان")[:14], rf["note_id"] == n["id"],
-                        lambda e, i=n["id"]: self._rf_set(note_id=i))
-                   for n in notes]
-            ))
-        else:
-            link_items.append(self.s_note("هنوز یادداشتی نداری."))
-        link_card = self.s_card(link_items)
-
         return [
             self.s_card([self._rf_text("title", "عنوان (مثلاً: قبض برق)"),
                          self._rf_text("note", "توضیح (اختیاری)", multiline=True)]),
             date_card,
             time_card,
             repeat_card,
-            link_card,
             self.s_button("ذخیره", ft.Icons.CHECK_ROUNDED, self._rf_save),
         ]
 
@@ -524,7 +500,6 @@ class RemindersMixin:
             "date": jalali_to_date(y, m, d).isoformat(),
             "time": time,
             "repeat": rf["repeat"],
-            "note_id": rf.get("note_id", ""),
             "done": False,
         }
         r = self._get_reminder(rf["id"]) if rf["id"] else None

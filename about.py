@@ -16,10 +16,9 @@ PROMISES = [
     ("بدون اینترنت، کامل",
      "یادداشت، یادآوری، تقویم و تبدیل؛ همه‌ش بدون اینترنت کار می‌کنه.",
      ft.Icons.WIFI_OFF_ROUNDED),
-    ("تبلیغ؟ فقط اگه خودت بخوای",
-     "هیچ تبلیغی وسط کارت نمیاد. اگه دلت خواست، تو «باغ موز» یه تبلیغ می‌بینی "
-     "و 🍌 جایزه می‌گیری که خرج تم‌ها و ویژگی‌های ویژه می‌شه.",
-     ft.Icons.CARD_GIFTCARD_ROUNDED),
+    ("نسخه پرو",
+     "فقط می‌تونی با یک بار خرید، نسخه پرو برنامه ما تمام تم‌ها و فونت‌های ویژه برنامه رو داشته باشی.",
+     ft.Icons.WORKSPACE_PREMIUM_ROUNDED),
     ("یادداشت‌هات مال خودته",
      "هیچ چیزی از گوشیت بیرون نمی‌ره، مگه خودت پشتیبان بگیری.",
      ft.Icons.SHIELD_ROUNDED),
@@ -97,8 +96,7 @@ class AboutMixin:
                     ft.Column(spacing=2, expand=True, controls=[
                         ft.Text("حالت آفلاین کامل", size=14, font_family=self.bold,
                                 color=c["text"]),
-                        ft.Text("باغ موز مخفی می‌شه و بانانوت حتی یه بایت هم "
-                                "به اینترنت وصل نمی‌شه.", size=12, color=c["subtext"]),
+                        ft.Text("بانانوت حتی یک بایت هم از اینترنتت رو مصرف نمیکنه.", size=12, color=c["subtext"]),
                     ]),
                     ft.Switch(value=offline, active_color=light,
                               on_change=self._toggle_offline),

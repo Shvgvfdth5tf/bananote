@@ -268,7 +268,7 @@ class TrashMixin:
 
         await self._confirm(
             "برای همیشه حذف بشه؟",
-            f"«{title}» دیگه برنمی‌گرده.",
+            f"«{title}» دیگه برنمی‌گرده",
             ft.Icons.DELETE_FOREVER_ROUNDED,
             "آره، پاکش کن",
             ok,
@@ -299,7 +299,7 @@ class TrashMixin:
 
         await self._confirm(
             "همه پاک بشن؟",
-            f"{fa(len(self.data['trash']))} یادداشت برای همیشه حذف می‌شن و دیگه برنمی‌گردن.",
+            "یادداشت ها برای همیشه پاک میشن و هیچوقت برنمیگردن",
             ft.Icons.DELETE_SWEEP_ROUNDED,
             "آره، خالیش کن",
             ok,

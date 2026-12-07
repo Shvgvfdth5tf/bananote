@@ -16,75 +16,48 @@
       "created": "2026-11-28T20:45:07",
       "updated": "2026-11-28T20:45:17",
       "pinned": false
+    },
+    {
+      "id": "8d80075e8b4d4d5c9b0f5573dbffe54f",
+      "title": "",
+      "body": "bvbchgchf",
+      "created": "2026-12-06T22:50:45",
+      "updated": "2026-12-06T22:51:03",
+      "pinned": false
+    },
+    {
+      "id": "faae4b5fad3843a0b06a2de139ee2af4",
+      "title": "fef",
+      "body": "dfse",
+      "created": "2026-12-06T23:05:17",
+      "updated": "2026-12-06T23:05:19",
+      "pinned": false
     }
   ],
-  "trash": [
-    {
-      "id": "421a05f0a3fa4cb6b5f59b7c1838acbb",
-      "title": "",
-      "body": "سی",
-      "created": "2026-11-28T17:35:56",
-      "updated": "2026-11-28T17:35:57",
-      "pinned": false,
-      "deleted": "2026-11-28T20:42:23"
-    },
-    {
-      "id": "174be36d289849e78e16c4181769da6b",
-      "title": "",
-      "body": "سشسشسسظ",
-      "created": "2026-11-28T15:44:55",
-      "updated": "2026-11-28T15:48:42",
-      "pinned": false,
-      "deleted": "2026-11-28T20:42:25"
-    },
-    {
-      "id": "795562fcc61d4ef7a166d031429a9807",
-      "title": "",
-      "body": "نبنبببثسسش\nسش",
-      "created": "2026-11-28T15:44:36",
-      "updated": "2026-11-28T15:44:48",
-      "pinned": false,
-      "deleted": "2026-11-28T20:42:27"
-    },
-    {
-      "id": "d0c8f9f725984e7591027bd2a36a0fca",
-      "title": "",
-      "body": "ssaass",
-      "created": "2026-11-28T15:44:02",
-      "updated": "2026-11-28T15:44:28",
-      "pinned": false,
-      "deleted": "2026-11-28T20:42:29"
-    },
-    {
-      "id": "ffaedf8d43b84cb2b7c534d279dbfa38",
-      "title": "",
-      "body": "ssswwssa",
-      "created": "2026-11-28T15:43:49",
-      "updated": "2026-11-28T15:44:00",
-      "pinned": false,
-      "deleted": "2026-11-28T20:42:32"
-    }
-  ],
+  "trash": [],
   "reminders": [
     {
-      "id": "de28102c23434e3f92b65690fbb191e2",
-      "created": "2026-12-02T13:09:11",
-      "title": "sd",
-      "note": "dsd",
-      "date": "2026-12-04",
-      "time": "",
+      "id": "a774608a76ca4db2a4d032a10fbc8636",
+      "created": "2026-12-07T03:46:49",
+      "title": "s",
+      "note": "",
+      "date": "2026-12-07",
+      "time": "09:02",
       "repeat": "none",
-      "done": true
+      "done": false
     }
   ],
   "settings": {
     "draft_id": null,
     "draft_editing": false,
     "text_scale": 1.3,
-    "font": "samim",
+    "font": "amiri",
     "lock": null,
-    "background": "#FFE27A",
+    "background": "vip_rose",
     "offline_mode": false,
-    "hijri_offset": 0
+    "hijri_offset": 0,
+    "is_vip_theme": true,
+    "vip_sound": true,
+    "vip_particles": true
   }
 }

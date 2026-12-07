@@ -134,7 +134,7 @@ class NotesMixin:
             filled=True,
             fill_color=c["surface"],
             border_color=ft.Colors.TRANSPARENT,
-            focused_border_color=TABS[NOTES_TAB][2][1],
+            focused_border_color=self._accent_colors(NOTES_TAB)[1],
             text_style=ft.TextStyle(color=c["text"]),
             hint_style=ft.TextStyle(color=c["subtext"]),
             content_padding=ft.Padding.symmetric(horizontal=16, vertical=12),
@@ -174,7 +174,7 @@ class NotesMixin:
     # ---------- کارت یادداشت ----------
     def _note_card(self, note):
         c = self.colors
-        dark, light = TABS[NOTES_TAB][2]
+        dark, light = self._accent_colors(NOTES_TAB)
         pinned = note.get("pinned", False)
         title = note["title"] or "بدون عنوان"
         s = self.text_scale()                  # از AppearanceMixin

@@ -11,6 +11,7 @@ PILL_H = 50
 PILL_GAP = 10
 
 SETTINGS_ITEMS = [
+    ("نسخه‌ی VIP", ft.Icons.STAR_ROUNDED),
     ("تغییر پس‌زمینه", ft.Icons.WALLPAPER_ROUNDED),
     ("فونت‌ها", ft.Icons.FONT_DOWNLOAD_ROUNDED),
     ("اندازه‌ی متن", ft.Icons.FORMAT_SIZE_ROUNDED),
@@ -66,7 +67,7 @@ class SettingsMixin:
                 top_left=0, top_right=26, bottom_left=26, bottom_right=26
             ),
             clip_behavior=ft.ClipBehavior.ANTI_ALIAS,
-            animate=ft.Animation(480, ft.AnimationCurve.EASE_OUT_BACK),
+            animate=self.fx_anim(480, ft.AnimationCurve.EASE_OUT_BACK),
             content=ft.Container(
                 padding=ft.Padding.only(left=12, right=12, top=12, bottom=2),
                 content=ft.Column(
@@ -104,15 +105,16 @@ class SettingsMixin:
             opacity=0,
             scale=0.8,
             animate=ft.Animation(350, ft.AnimationCurve.EASE_OUT),
-            animate_offset=ft.Animation(dur, ft.AnimationCurve.EASE_OUT_BACK),
-            animate_opacity=ft.Animation(dur, ft.AnimationCurve.EASE_OUT),
-            animate_scale=ft.Animation(dur, ft.AnimationCurve.EASE_OUT_BACK),
+            animate_offset=self.fx_anim(dur, ft.AnimationCurve.EASE_OUT_BACK, move=True),
+            animate_opacity=self.fx_anim(dur, ft.AnimationCurve.EASE_OUT),
+            animate_scale=self.fx_anim(dur, ft.AnimationCurve.EASE_OUT_BACK, move=True),
         )
         item.data = {"icon": ic, "icon_box": ic_box, "text": tx, "arrow": arrow}
         return item
 
     async def _settings_item_click(self, title):
         pages = {
+            "نسخه‌ی VIP": self.open_pro_page,                   # ProMixin
             "تغییر پس‌زمینه": self.open_background_page,      # AppearanceMixin
             "فونت‌ها": self.open_fonts_page,
             "اندازه‌ی متن": self.open_text_size_page,
@@ -126,6 +128,7 @@ class SettingsMixin:
         if not opener:
             self.toast(f"{title} — به‌زودی")
             return
+        self.play_fx("tap")
         self.page.run_task(self.toggle_settings)   # منو بسته بشه
         await asyncio.sleep(0.12)
         await opener()
@@ -150,6 +153,7 @@ class SettingsMixin:
     async def toggle_settings(self, e=None):
         self.settings_open = not self.settings_open
         opened = self.settings_open
+        self.play_fx("open" if opened else "close")
 
         if opened:
             self.scrim.visible = True
@@ -157,8 +161,8 @@ class SettingsMixin:
 
         # منو
         self.panel.animate = (
-            ft.Animation(480, ft.AnimationCurve.EASE_OUT_BACK)
-            if opened else ft.Animation(260, ft.AnimationCurve.EASE_IN_CUBIC)
+            self.fx_anim(480, ft.AnimationCurve.EASE_OUT_BACK)
+            if opened else self.fx_anim(260, ft.AnimationCurve.EASE_IN_CUBIC)
         )
         self.panel.height = PANEL_H if opened else 0
         self.scrim.opacity = 0.01 if opened else 0   # نامرئی: فقط برای بستن با لمس بیرون
