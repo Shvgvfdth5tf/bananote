@@ -183,17 +183,21 @@ class ProMixin:
             close()
             await self.open_pro_page()
 
+        if cfg.COMING_SOON:
+            text = f"{what} با نسخه‌ی VIP میاد و به‌زودی فعال می‌شه."
+            actions = [ft.FilledButton("باشه", on_click=close)]
+        else:
+            text = f"{what} فقط برای کاربرهای VIP بازه. یه بار می‌خری و برای همیشه مال خودته."
+            actions = [
+                ft.TextButton("بعداً", on_click=close),
+                ft.FilledButton(f"دیدن VIP ({cfg.PRICE_TEXT})", on_click=go),
+            ]
         dialog = ft.AlertDialog(
             bgcolor=c["surface"],
             shape=self.vip_dialog_shape(),
             title=ft.Text("مخصوص VIP ✨", font_family=self.bold, color=c["text"]),
-            content=ft.Text(
-                f"{what} فقط برای کاربرهای VIP بازه. یه بار می‌خری و برای همیشه مال خودته.",
-                color=c["subtext"]),
-            actions=[
-                ft.TextButton("بعداً", on_click=close),
-                ft.FilledButton(f"دیدن VIP ({cfg.PRICE_TEXT})", on_click=go),
-            ],
+            content=ft.Text(text, color=c["subtext"]),
+            actions=actions,
             actions_alignment=ft.MainAxisAlignment.END,
         )
         self.play_fx("open")
@@ -201,6 +205,9 @@ class ProMixin:
 
     # ---------- صفحه‌ی «نسخه‌ی VIP» ----------
     async def open_pro_page(self):
+        if cfg.COMING_SOON:
+            self.toast("نسخه‌ی VIP به‌زودی میاد ✨", seconds=2.5)
+            return
         await self.open_sheet("نسخه‌ی VIP", "تم‌ها و فونت‌های ویژه", self._pro_controls)
 
     def _pro_controls(self):
