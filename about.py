@@ -7,8 +7,8 @@ from menu import CENTER
 APP_VERSION = "0.1.0"
 DEVELOPER = "راز"
 # لینک‌ها رو اینجا بذار (خالی = «به‌زودی»)
-TELEGRAM_URL = ""
-INSTAGRAM_URL = ""
+TELEGRAM_URL = "https://t.me/eternalrpgg"
+INSTAGRAM_URL = "https://www.instagram.com/eternal.rpg"
 BANANA_TAB = 0
 
 # «قول بانانوت» — (عنوان، توضیح، آیکون)
