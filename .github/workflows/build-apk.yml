@@ -23,13 +23,42 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      - name: آماده‌سازی کلید امضا
+        env:
+          KS_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KS_BASE64" ] || [ -z "$KS_PASSWORD" ]; then
+            echo "❌ secret های ANDROID_KEYSTORE_BASE64 و ANDROID_KEYSTORE_PASSWORD تنظیم نشدن"
+            exit 1
+          fi
+          echo "$KS_BASE64" | base64 -d > "$RUNNER_TEMP/bananote.p12"
+          echo "FLET_ANDROID_SIGNING_KEY_STORE=$RUNNER_TEMP/bananote.p12" >> "$GITHUB_ENV"
+          echo "FLET_ANDROID_SIGNING_KEY_ALIAS=bananote" >> "$GITHUB_ENV"
+
       - name: نصب Flet
         run: pip install "flet[all]==1.1.4"
 
       - name: ساخت APK
         env:
           PYTHONIOENCODING: utf-8
+          FLET_ANDROID_SIGNING_KEY_STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          FLET_ANDROID_SIGNING_KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: yes | flet build apk --verbose
+
+      - name: چک امضای APK
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -1)
+          if [ -z "$APKSIGNER" ]; then
+            echo "apksigner پیدا نشد؛ چک امضا رد شد"
+            exit 0
+          fi
+          "$APKSIGNER" verify --print-certs build/apk/*.apk | tee sig.txt
+          if grep -qi "Android Debug" sig.txt; then
+            echo "❌ APK هنوز با کلید دیباگ امضا شده"
+            exit 1
+          fi
+          echo "✅ APK با کلید انتشار امضا شده"
 
       - name: آپلود APK
         uses: actions/upload-artifact@v4
